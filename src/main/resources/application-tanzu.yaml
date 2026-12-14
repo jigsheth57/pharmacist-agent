@@ -3,13 +3,20 @@ server:
 
 spring:
   ai:
-    # Tanzu Platform GenAI service automatically configures Spring AI OpenAI client
+    openai:
+      # clinical-llm (Tanzu GenAI ai-models) binding
+      base-url: ${vcap.services.clinical-llm.credentials.endpoint.openai_api_base}
+      api-key: ${vcap.services.clinical-llm.credentials.endpoint.api_key}
+      chat:
+        options:
+          model: ${LLM_MODEL:openai/gpt-oss-20b}
     mcp:
       client:
         name: pharmacist-mcp-client
         type: SYNC
-        sse:
+        streamable-http:
           connections:
-            # Reads the gateway route injected by binding to clinical-mcp-gateway
-            ehr-gateway:
-              url: ${vcap.services.clinical-mcp-gateway.credentials.uri:http://localhost:8081}/ehr-server
+            # Container-to-container call; allowed by the network policy pharmacist-agent -> ehr-mcp (tcp/8080)
+            ehr-mcp:
+              url: ${EHR_MCP_URL:http://ehr-mcp.apps.internal:8080}
+              endpoint: /mcp

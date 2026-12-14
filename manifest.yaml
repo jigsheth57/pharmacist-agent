@@ -13,7 +13,7 @@ applications:
       - route: pharmacist-agent.apps.internal
     services:
       - clinical-llm
-      - clinical-mcp-gateway
+      - clinical-mcp-gateway-1
     env:
       SPRING_PROFILES_ACTIVE: tanzu
       JBP_CONFIG_OPEN_JDK_JRE: '{ jre: { version: 17.+ } }'

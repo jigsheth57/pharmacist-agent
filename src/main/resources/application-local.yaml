@@ -1,0 +1,18 @@
+# Local development: run with --spring.profiles.active=local
+# (needs an OpenAI-compatible endpoint, e.g. Ollama's /v1, and ehr-mcp-server on :8081)
+spring:
+  ai:
+    openai:
+      base-url: http://localhost:11434
+      api-key: ollama
+      chat:
+        options:
+          model: llama3.2
+          temperature: 0.1
+    mcp:
+      client:
+        streamable-http:
+          connections:
+            ehr-server:
+              url: http://localhost:8081
+              endpoint: /mcp
