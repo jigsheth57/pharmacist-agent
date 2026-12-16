@@ -21,6 +21,7 @@ applications:
     env:
       SPRING_PROFILES_ACTIVE: tanzu
       JBP_CONFIG_OPEN_JDK_JRE: '{ jre: { version: 17.+ } }'
-      # The MCP client binds directly to the route governed by the MCP Gateway
+      # MCP Gateway (clinical-mcp-gateway-1) base URL; ehr-mcp is exposed at <gateway>/ehr-mcp/mcp
+      MCP_GATEWAY_URL: https://clinical-mcp-gateway-1.apps.west.tnz-field-epc.lvn.broadcom.net
       SPRING_AI_MCP_CLIENT_ENABLED: "true"
       SPRING_AI_MCP_CLIENT_TYPE: SYNC

@@ -6,7 +6,7 @@ An AI **Pharmacist Agent** that performs medication-safety clearance. Given a pa
 
 - `GET /.well-known/agent-card.json` — A2A agent card (name, skills)
 - `POST /a2a` — A2A JSON-RPC endpoint used by the orchestrator
-- Outbound: MCP client (streamable HTTP) to `ehr-mcp-server` at `/mcp`; LLM via an OpenAI-compatible endpoint
+- Outbound: MCP client (streamable HTTP) to `ehr-mcp-server` **only via the MCP Gateway** (`clinical-mcp-gateway-1`, `<gateway>/ehr-mcp/mcp`), never directly; LLM via an OpenAI-compatible endpoint
 
 ## Stack
 
@@ -23,25 +23,24 @@ This service is one component of the **Multi-Agent Clinical Triage System**. The
 Browser ─SSO─> clinical-triage-sso-gateway ─> clinical-triage-ui ─> triage-orchestrator-agent
                 (p-identity)                    (React + nginx)       │ A2A (JSON-RPC)
                                                                       v
-                                                               pharmacist-agent ─MCP─> ehr-mcp-server ─> Postgres
+                                                               pharmacist-agent ─MCP─> mcp-gateway ─> ehr-mcp-server ─> Postgres
                                                                       │
                                                                clinical-llm (ai-models, OpenAI-compatible)
 ```
 
 All service-to-service traffic uses internal `*.apps.internal` routes (container-to-container), each hop allowed by an explicit `cf add-network-policy`. Only the SSO gateway has a public route.
 
-**Role here:** specialist agent, called by `triage-orchestrator-agent` (A2A) and calling `ehr-mcp-server` (MCP). Internal route only: `pharmacist-agent.apps.internal`.
+**Role here:** specialist agent, called by `triage-orchestrator-agent` (A2A) and calling `ehr-mcp-server` through the MCP Gateway (MCP). Internal route only: `pharmacist-agent.apps.internal`.
 
 ## Profiles
 
 - `local` — local MCP server URL and local OpenAI-compatible model (e.g. Ollama)
-- `tanzu` — credentials from `VCAP_SERVICES` (`clinical-llm`), MCP URL `http://ehr-mcp.apps.internal:8080`
+- `tanzu` — credentials from `VCAP_SERVICES` (`clinical-llm`), MCP URL from `MCP_GATEWAY_URL` (the gateway), endpoint `/ehr-mcp/mcp`
 
 ## Deploy to Tanzu Platform (Cloud Foundry)
 
 ```bash
 mvn clean package -DskipTests
 cf push                                   # manifest.yaml; binds clinical-llm and clinical-mcp-gateway-1
-cf add-network-policy pharmacist-agent ehr-mcp --protocol tcp --port 8080
-cf add-network-policy triage-orchestrator-agent pharmacist-agent --protocol tcp --port 8080
+cf add-network-policy triage-orchestrator-agent pharmacist-agent --protocol tcp --port 61443
 ```
